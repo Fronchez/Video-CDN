@@ -1,0 +1,12 @@
+services:
+  worker:
+    image: proxmox-worker
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+      args:
+        INSTALL_FFMPEG: "true"
+    command: ["sh", "-lc", "cd /app/apps/api && node dist/src/worker.js"]
+    restart: unless-stopped
+    env_file:
+      - ./.env.worker

@@ -1,0 +1,12 @@
+[Unit]
+Description=Video CDN Docker Garbage Collection
+Documentation=https://docs.docker.com/config/pruning/
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/docker-gc
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

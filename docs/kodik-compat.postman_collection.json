@@ -1,0 +1,228 @@
+{
+  "info": {
+    "name": "Video CDN Kodik Compat API",
+    "_postman_id": "f54cbb8d-2e88-4c2f-8f73-b2fbcba587a3",
+    "description": "Postman collection for the Video CDN Kodik-compatible API layer. All meaningful responses require a public API token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "materialId",
+      "value": "launch-demo-stream"
+    }
+  ],
+  "item": [
+    {
+      "name": "Categories",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/compat/kodik/categories?token={{token}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["compat", "kodik", "categories"],
+          "query": [
+            {
+              "key": "token",
+              "value": "{{token}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "List",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/compat/kodik/list?token={{token}}&limit=20&page=1",
+          "host": ["{{baseUrl}}"],
+          "path": ["compat", "kodik", "list"],
+          "query": [
+            {
+              "key": "token",
+              "value": "{{token}}"
+            },
+            {
+              "key": "limit",
+              "value": "20"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Search",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/compat/kodik/search?token={{token}}&query=solo leveling&per_page=20",
+          "host": ["{{baseUrl}}"],
+          "path": ["compat", "kodik", "search"],
+          "query": [
+            {
+              "key": "token",
+              "value": "{{token}}"
+            },
+            {
+              "key": "query",
+              "value": "solo leveling"
+            },
+            {
+              "key": "per_page",
+              "value": "20"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Search By Id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/compat/kodik/search-by-id?token={{token}}&slug={{materialId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["compat", "kodik", "search-by-id"],
+          "query": [
+            {
+              "key": "token",
+              "value": "{{token}}"
+            },
+            {
+              "key": "slug",
+              "value": "{{materialId}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Details",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/compat/kodik/details/{{materialId}}?token={{token}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["compat", "kodik", "details", "{{materialId}}"],
+          "query": [
+            {
+              "key": "token",
+              "value": "{{token}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Players",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/compat/kodik/players/{{materialId}}?token={{token}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["compat", "kodik", "players", "{{materialId}}"],
+          "query": [
+            {
+              "key": "token",
+              "value": "{{token}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Player",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/compat/kodik/player/{{materialId}}?token={{token}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["compat", "kodik", "player", "{{materialId}}"],
+          "query": [
+            {
+              "key": "token",
+              "value": "{{token}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Translations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/compat/kodik/translations/{{materialId}}?token={{token}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["compat", "kodik", "translations", "{{materialId}}"],
+          "query": [
+            {
+              "key": "token",
+              "value": "{{token}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Episodes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/compat/kodik/episodes/{{materialId}}?token={{token}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["compat", "kodik", "episodes", "{{materialId}}"],
+          "query": [
+            {
+              "key": "token",
+              "value": "{{token}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Updates",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/compat/kodik/list/updates?token={{token}}&limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["compat", "kodik", "list", "updates"],
+          "query": [
+            {
+              "key": "token",
+              "value": "{{token}}"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

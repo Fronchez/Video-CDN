@@ -1,0 +1,204 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #081018;
+  --bg-surface: rgba(12, 22, 34, 0.82);
+  --bg-surface-strong: rgba(9, 16, 25, 0.96);
+  --bg-panel: rgba(255, 255, 255, 0.04);
+  --bg-panel-soft: rgba(255, 255, 255, 0.025);
+  --border-soft: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.1);
+  --text-primary: #e5eef8;
+  --text-secondary: #94a3b8;
+  --text-strong: #f8fafc;
+  --accent: #38bdf8;
+  --accent-strong: #0ea5e9;
+  --accent-warm: #f59e0b;
+  --page-max: 1520px;
+  --shadow-soft: 0 24px 80px rgba(2, 6, 23, 0.28);
+  --shadow-panel: 0 14px 40px rgba(15, 23, 42, 0.08);
+}
+
+html {
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(56, 189, 248, 0.08), transparent 20%),
+    linear-gradient(180deg, #071018 0%, #0a121a 12%, #f3f6fa 12%, #f6f8fb 100%);
+  color: #0f172a;
+  overflow-x: hidden;
+  min-width: 320px;
+}
+
+a {
+  text-decoration: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  min-width: 0;
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #94a3b8;
+}
+
+select {
+  color: #0f172a;
+  background-color: rgba(255, 255, 255, 0.96);
+}
+
+select option,
+select optgroup {
+  color: #0f172a;
+  background: #ffffff;
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  color: #94a3b8;
+  background: #f8fafc;
+  cursor: not-allowed;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: #0f172a;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid rgba(56, 189, 248, 0.72);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(148, 163, 184, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(71, 85, 105, 0.55);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(71, 85, 105, 0.78);
+}
+
+::selection {
+  background: rgba(255, 107, 44, 0.22);
+}
+
+@layer components {
+  .app-shell-main {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .app-shell-main::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 10% 0%, rgba(56, 189, 248, 0.12), transparent 18%),
+      radial-gradient(circle at 92% 2%, rgba(245, 158, 11, 0.08), transparent 16%);
+    z-index: -1;
+  }
+
+  .app-container {
+    width: min(100%, var(--page-max));
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 2vw, 2rem);
+  }
+
+  .app-section {
+    width: min(100%, var(--page-max));
+    margin-inline: auto;
+    padding: clamp(2rem, 3vw, 3rem) clamp(1rem, 2vw, 2rem);
+  }
+
+  .app-panel {
+    border: 1px solid var(--border-soft);
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 14px 44px rgba(15, 23, 42, 0.06);
+    backdrop-filter: blur(14px);
+  }
+
+  .app-panel-dark {
+    border: 1px solid var(--border-strong);
+    background: rgba(8, 14, 22, 0.84);
+    box-shadow: 0 22px 70px rgba(2, 6, 23, 0.24);
+    backdrop-filter: blur(16px);
+  }
+
+  .app-kpi {
+    border-radius: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+    padding: 1.25rem;
+  }
+
+  .app-grid-auto {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .app-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+}

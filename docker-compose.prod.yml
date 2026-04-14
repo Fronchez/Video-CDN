@@ -1,0 +1,40 @@
+services:
+  postgres:
+    ports: []
+
+  redis:
+    ports: []
+
+  minio:
+    ports: []
+
+  mailpit:
+    profiles: ["ops"]
+
+  api:
+    restart: unless-stopped
+    ports: []
+
+  worker:
+    restart: unless-stopped
+
+  web:
+    restart: unless-stopped
+    ports: []
+
+  player:
+    restart: unless-stopped
+    ports: []
+
+  nginx:
+    restart: unless-stopped
+    ports:
+      - "${NGINX_HTTP_PORT:-80}:80"
+
+  prometheus:
+    profiles: ["ops"]
+    ports: []
+
+  grafana:
+    profiles: ["ops"]
+    ports: []

@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "videocdn-db2",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "videocdn",
+      "Username": "videocdn",
+      "SSLMode": "prefer"
+    }
+  }
+}

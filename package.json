@@ -1,0 +1,21 @@
+{
+  "name": "video-cdn-platform",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "npm@10.8.2",
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "apps/player",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @videocdn/api & npm run dev --workspace @videocdn/web & npm run dev --workspace @videocdn/player",
+    "build": "npm run build --workspace @videocdn/api && npm run build --workspace @videocdn/web && npm run build --workspace @videocdn/player",
+    "lint": "npm run lint --workspace @videocdn/api && npm run lint --workspace @videocdn/web && npm run lint --workspace @videocdn/player",
+    "test": "npm run test --workspace @videocdn/api && npm run test --workspace @videocdn/web",
+    "db:generate": "npm run prisma:generate --workspace @videocdn/api",
+    "db:migrate": "npm run prisma:migrate --workspace @videocdn/api",
+    "db:seed": "npm run prisma:seed --workspace @videocdn/api"
+  }
+}

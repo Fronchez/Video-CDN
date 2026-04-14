@@ -1,0 +1,577 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+  BANNED
+  PENDING
+}
+
+enum VideoStatus {
+  UPLOADED
+  QUEUED
+  PROCESSING
+  READY
+  FAILED
+  BLOCKED
+  HIDDEN
+  DELETED
+}
+
+enum VideoAccess {
+  PUBLIC
+  UNLISTED
+  PRIVATE
+  ROLE_RESTRICTED
+  PASSWORD_PROTECTED
+  DOMAIN_RESTRICTED
+}
+
+enum ProcessingJobStatus {
+  PENDING
+  RUNNING
+  RETRYING
+  SUCCESS
+  FAILED
+}
+
+enum CdnNodeStatus {
+  ACTIVE
+  DEGRADED
+  OFFLINE
+  DISABLED
+}
+
+enum StorageProvider {
+  MINIO
+  S3
+  CLOUDFLARE_R2
+  BUNNY
+  WASABI
+  BACKBLAZE
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  description String?
+  users       UserRole[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now())
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  description String?
+  roles       RolePermission[]
+  createdAt   DateTime         @default(now())
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model User {
+  id                 String           @id @default(cuid())
+  email              String           @unique
+  username           String?          @unique
+  passwordHash       String
+  name               String
+  avatarUrl          String?
+  status             UserStatus       @default(ACTIVE)
+  emailVerifiedAt    DateTime?
+  lastLoginAt        DateTime?
+  canUpload          Boolean          @default(true)
+  storageLimitMb     Int              @default(20480)
+  bandwidthLimitMb   Int              @default(102400)
+  usedStorageBytes   BigInt           @default(0)
+  usedBandwidthBytes BigInt           @default(0)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  deletedAt          DateTime?
+  roles              UserRole[]
+  videos             Video[]
+  uploads            UploadSession[]
+  auditLogs          AuditLog[]
+  refreshTokens      RefreshToken[]
+  apiKeys            ApiKey[]
+  profileSettings    UserProfileSettings?
+  sites              UserSite[]
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model Category {
+  id            String      @id @default(cuid())
+  name          String
+  slug          String      @unique
+  description   String?
+  seoTitle      String?
+  seoDescription String?
+  visible       Boolean     @default(true)
+  sortOrder     Int         @default(0)
+  parentId      String?
+  parent        Category?   @relation("CategoryTree", fields: [parentId], references: [id])
+  children      Category[]  @relation("CategoryTree")
+  videos        VideoCategory[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model Video {
+  id                 String             @id @default(cuid())
+  publicId           String             @unique @default(uuid())
+  userId             String
+  parentSeriesId     String?
+  title              String
+  slug               String             @unique
+  episodeTitle       String?
+  dubbingLabel       String?
+  dubbingOrder       Int?
+  originalTitle      String?
+  description        String?
+  releaseYear        Int?
+  releaseStartText   String?
+  contentType        String?
+  isSeriesContainer  Boolean            @default(false)
+  expectedEpisodeCount Int?
+  seasonNumber       Int?
+  episodeNumber      Int?
+  productionStatus   String?
+  ageRating          String?
+  ageRestriction     String?
+  kinopoiskId        String?
+  imdbId             String?
+  shikimoriId        String?
+  worldArtId         String?
+  mdlId              String?
+  countriesJson      Json?
+  genresJson         Json?
+  actorsJson         Json?
+  directorsJson      Json?
+  writersJson        Json?
+  studiosJson        Json?
+  producersJson      Json?
+  operatorsJson      Json?
+  composersJson      Json?
+  artistsJson        Json?
+  editorsJson        Json?
+  metadataSource     String?
+  metadataImportedAt DateTime?
+  status             VideoStatus        @default(UPLOADED)
+  accessLevel        VideoAccess        @default(PRIVATE)
+  moderationNotes    String?
+  geoBlockedEpisodesText String?
+  passwordHash       String?
+  durationSeconds    Int?
+  fileSizeBytes      BigInt?
+  sourceMimeType     String?
+  sourceObjectKey    String?
+  originBucketId     String?
+  publishedAt        DateTime?
+  hiddenAt           DateTime?
+  deletedAt          DateTime?
+  allowEmbed         Boolean            @default(true)
+  autoPublishAfterProcessing Boolean    @default(false)
+  allowedRolesJson   Json?
+  primaryPosterUrl   String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  owner              User               @relation(fields: [userId], references: [id])
+  parentSeries       Video?             @relation("VideoSeriesTree", fields: [parentSeriesId], references: [id])
+  episodes           Video[]            @relation("VideoSeriesTree")
+  originBucket       StorageBucket?     @relation(fields: [originBucketId], references: [id])
+  categories         VideoCategory[]
+  files              VideoFile[]
+  variants           VideoVariant[]
+  posters            VideoPoster[]
+  subtitles          VideoSubtitle[]
+  tags               VideoTag[]
+  views              VideoView[]
+  analytics          VideoAnalytics[]
+  prerollEvents      PrerollEvent[]
+  playbackSources    PlaybackSource[]
+  embedSettings      EmbedSettings?
+  uploadSession      UploadSession?
+  processingJobs     ProcessingJob[]
+
+  @@index([userId, status])
+  @@index([accessLevel, status])
+  @@index([parentSeriesId, seasonNumber, episodeNumber])
+  @@index([parentSeriesId, seasonNumber, episodeNumber, dubbingOrder])
+  @@index([isSeriesContainer])
+  @@index([kinopoiskId])
+  @@index([imdbId])
+  @@index([shikimoriId])
+  @@index([worldArtId])
+  @@index([mdlId])
+}
+
+model VideoCategory {
+  videoId    String
+  categoryId String
+  video      Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([videoId, categoryId])
+}
+
+model VideoFile {
+  id           String   @id @default(cuid())
+  videoId       String
+  storageBucketId String
+  objectKey     String
+  checksum      String?
+  sizeBytes     BigInt
+  mimeType      String
+  isSource      Boolean @default(false)
+  createdAt     DateTime @default(now())
+  video         Video   @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  storageBucket StorageBucket @relation(fields: [storageBucketId], references: [id])
+
+  @@index([videoId])
+}
+
+model VideoVariant {
+  id             String   @id @default(cuid())
+  videoId         String
+  storageBucketId String
+  label          String
+  width          Int
+  height         Int
+  bitrateKbps    Int
+  codec          String
+  playlistPath   String
+  segmentPath    String
+  manifestType   String
+  sizeBytes      BigInt?
+  createdAt      DateTime @default(now())
+  video          Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  storageBucket  StorageBucket @relation(fields: [storageBucketId], references: [id])
+
+  @@index([videoId, manifestType])
+}
+
+model VideoSubtitle {
+  id         String   @id @default(cuid())
+  videoId     String
+  language   String
+  label      String
+  objectKey  String
+  format     String
+  createdAt  DateTime @default(now())
+  video      Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+}
+
+model VideoPoster {
+  id         String   @id @default(cuid())
+  videoId     String
+  objectKey  String
+  width      Int
+  height     Int
+  isPrimary  Boolean @default(false)
+  createdAt  DateTime @default(now())
+  video      Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+}
+
+model VideoTag {
+  id        String   @id @default(cuid())
+  videoId    String
+  tag       String
+  createdAt DateTime @default(now())
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@index([videoId, tag])
+}
+
+model VideoView {
+  id              String   @id @default(cuid())
+  videoId          String
+  ipAddress       String?
+  referrer        String?
+  country         String?
+  userAgent       String?
+  deviceType      String?
+  watchTimeSeconds Int      @default(0)
+  completionRate  Float    @default(0)
+  createdAt       DateTime @default(now())
+  video           Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@index([videoId, createdAt])
+}
+
+model VideoAnalytics {
+  id            String   @id @default(cuid())
+  videoId        String
+  metricDate    DateTime
+  views         Int      @default(0)
+  uniqueViews   Int      @default(0)
+  watchTime     Int      @default(0)
+  completionRate Float   @default(0)
+  errorRate     Float    @default(0)
+  topDomain     String?
+  video         Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@unique([videoId, metricDate])
+}
+
+model PrerollEvent {
+  id         String   @id @default(cuid())
+  videoId     String
+  adSlot     Int
+  eventType  String
+  visitorKey String
+  ipAddress  String?
+  referrer   String?
+  site       String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  video      Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@index([videoId, createdAt])
+  @@index([eventType, createdAt])
+  @@index([adSlot, eventType, createdAt])
+  @@index([visitorKey, eventType, createdAt])
+}
+
+model StorageBucket {
+  id          String          @id @default(cuid())
+  name        String
+  provider    StorageProvider
+  bucketName  String
+  region      String?
+  endpoint    String?
+  publicBaseUrl String?
+  isOrigin    Boolean         @default(false)
+  isActive    Boolean         @default(true)
+  priority    Int             @default(100)
+  videos      Video[]
+  files       VideoFile[]
+  variants    VideoVariant[]
+  nodes       CDNNode[]
+  createdAt   DateTime        @default(now())
+}
+
+model CDNNode {
+  id             String         @id @default(cuid())
+  name           String
+  slug           String         @unique
+  baseUrl        String
+  region         String
+  country        String?
+  priority       Int            @default(100)
+  weight         Int            @default(1)
+  status         CdnNodeStatus  @default(ACTIVE)
+  storageBucketId String?
+  storageBucket  StorageBucket? @relation(fields: [storageBucketId], references: [id])
+  playbackSources PlaybackSource[]
+  healthLogs     EdgeHealthLog[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model PlaybackSource {
+  id           String   @id @default(cuid())
+  videoId       String
+  nodeId        String?
+  sourceType   String
+  manifestType String
+  url          String
+  isFallback   Boolean @default(false)
+  createdAt    DateTime @default(now())
+  video        Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  node         CDNNode? @relation(fields: [nodeId], references: [id])
+}
+
+model EdgeHealthLog {
+  id        String        @id @default(cuid())
+  nodeId    String
+  status    CdnNodeStatus
+  latencyMs Int?
+  message   String?
+  createdAt DateTime      @default(now())
+  node      CDNNode       @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+}
+
+model UploadSession {
+  id             String   @id @default(cuid())
+  userId         String
+  videoId        String?  @unique
+  fileName       String
+  mimeType       String
+  sizeBytes      BigInt
+  uploadKey      String   @unique
+  status         String   @default("CREATED")
+  partsJson      Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video          Video?   @relation(fields: [videoId], references: [id])
+}
+
+model ProcessingJob {
+  id         String              @id @default(cuid())
+  videoId     String
+  type       String
+  status     ProcessingJobStatus @default(PENDING)
+  attempts   Int                 @default(0)
+  payload    Json?
+  lastError  String?
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+  video      Video               @relation(fields: [videoId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId      String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([userId, createdAt])
+}
+
+model BlockedDomain {
+  id         String   @id @default(cuid())
+  domain     String   @unique
+  reason     String?
+  createdAt  DateTime @default(now())
+}
+
+model EmbedSettings {
+  id                  String   @id @default(cuid())
+  videoId             String   @unique
+  autoplay            Boolean  @default(false)
+  muted               Boolean  @default(false)
+  loop                Boolean  @default(false)
+  controls            Boolean  @default(true)
+  disableDownload     Boolean  @default(true)
+  primaryColor        String   @default("#ff6b2c")
+  logoText            String?
+  allowedDomainsJson  Json?
+  geoBlockedCountriesJson Json?
+  allowFullscreen     Boolean  @default(true)
+  watermarkText       String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  video               Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+}
+
+model PlatformSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  valueJson Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ApiKey {
+  id          String   @id @default(cuid())
+  userId       String
+  name        String
+  keyPrefix   String
+  keyHash     String
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserProfileSettings {
+  id                         String   @id @default(cuid())
+  userId                     String   @unique
+  copyCodeWidth              String   @default("960")
+  copyCodeHeight             String   @default("540")
+  singleLinkTemplate         String?
+  bulkLinkTemplate           String?
+  playerTitleEnabled         Boolean  @default(true)
+  playerViewsEnabled         Boolean  @default(true)
+  playerShareEnabled         Boolean  @default(true)
+  playerKinopoiskEnabled     Boolean  @default(false)
+  playerImdbEnabled          Boolean  @default(false)
+  playerWorldArtEnabled      Boolean  @default(false)
+  playerShikimoriEnabled     Boolean  @default(false)
+  socialTitleEnabled         Boolean  @default(true)
+  socialViewsEnabled         Boolean  @default(true)
+  socialShareEnabled         Boolean  @default(true)
+  socialKinopoiskEnabled     Boolean  @default(false)
+  socialImdbEnabled          Boolean  @default(false)
+  socialWorldArtEnabled      Boolean  @default(false)
+  socialShikimoriEnabled     Boolean  @default(false)
+  socialGroupName            String?
+  socialGroupUrl             String?
+  socialImageUrl             String?
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+  user                       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserSite {
+  id                 String   @id @default(cuid())
+  userId             String
+  domain             String
+  sortOrder          Int      @default(0)
+  isPrimary          Boolean  @default(false)
+  copyOnlyLink       Boolean  @default(false)
+  pageLinkEnabled    Boolean  @default(true)
+  playerPrimaryColor String?
+  playerLogoText     String?
+  customCssUrl       String?
+  playerOptionsJson  Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, domain])
+  @@index([userId, sortOrder])
+}
+
+model PasswordReset {
+  id         String   @id @default(cuid())
+  email      String
+  tokenHash  String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([email])
+}
+
+model RefreshToken {
+  id          String   @id @default(cuid())
+  userId       String
+  tokenHash   String
+  userAgent   String?
+  ipAddress   String?
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

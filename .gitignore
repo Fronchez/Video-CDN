@@ -1,0 +1,41 @@
+node_modules/
+**/node_modules/
+
+# Build artifacts
+dist/
+**/dist/
+.next/
+**/.next/
+coverage/
+**/coverage/
+.turbo/
+.cache/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.production.example
+!deploy/proxmox/.env.*.example
+.codex-tmp/
+*.pem
+*.ppk
+*_rsa
+*_key
+*.key
+
+# Runtime data
+uploads/
+tmp/
+watch/*
+!watch/.gitkeep
+apps/api/prisma/dev.db
+apps/api/prisma/*.db
+
+# Logs and temp archives
+*.log
+*.tmp
+*.zip
+*.tgz
+*.tar.gz
+tmp_*.txt

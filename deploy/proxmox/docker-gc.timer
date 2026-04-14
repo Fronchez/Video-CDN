@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Video CDN Docker Garbage Collection Daily
+
+[Timer]
+OnBootSec=15m
+OnUnitActiveSec=24h
+RandomizedDelaySec=20m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
